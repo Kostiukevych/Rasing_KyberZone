@@ -1,0 +1,6 @@
+{
+  "name": "Neon Race",
+  "description": "Cyberpunk hoverbike 3D racing game with bots, online multiplayer rooms, lock-on combat weapons, holographic starting lights, customizable HUD editor, and free-fly drone mode.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

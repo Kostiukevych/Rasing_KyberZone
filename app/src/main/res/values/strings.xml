@@ -1,0 +1,36 @@
+<resources>
+    <string name="app_name">Neon Race</string>
+    <string name="splash_welcome">Welcome to Cyber Zone</string>
+    <string name="splash_clan">Для членів клану naZONE</string>
+    <string name="btn_play_solo">Грати самому</string>
+    <string name="btn_create_room">Створити кімнату</string>
+    <string name="btn_quick_match">⚡ Швидка гра онлайн</string>
+    <string name="btn_layout_editor">🛠 Кнопки та спідометр</string>
+    <string name="btn_tutorial">🎓 Ознайомлення з геймплеєм</string>
+    <string name="btn_drone_mode">🛸 Режим дрона</string>
+    <string name="btn_arrange_buttons">Розставити кнопки</string>
+    <string name="btn_close">Закрити</string>
+    <string name="btn_next">Далі</string>
+    <string name="btn_back">Назад</string>
+    <string name="btn_start">Старт</string>
+    <string name="btn_ready">Готовий</string>
+    <string name="btn_exit">Вийти</string>
+    <string name="btn_restart">🔁 Заново</string>
+    <string name="btn_invite">Запросити друга</string>
+    <string name="btn_change_hero">Транспорт та імʼя</string>
+    <string name="btn_done">Готово</string>
+    <string name="btn_reset">Скидання</string>
+    <string name="nick_placeholder">Введіть своє імʼя</string>
+    <string name="label_hero">ГЕРОЙ</string>
+    <string name="label_bots">Боти</string>
+    <string name="label_laps">Кола</string>
+    <string name="label_difficulty">Складність</string>
+    <string name="label_room">КІМНАТА</string>
+    <string name="label_settings">✥ Налаштування</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_settings">Settings</string>
+    <string name="cd_sound">Toggle sound</string>
+    <string name="cd_info">Toggle target info</string>
+    <string name="cd_hero_blue">Blue rider MotoDeva</string>
+    <string name="cd_hero_violet">Violet rider MotoDiva</string>
+</resources>
