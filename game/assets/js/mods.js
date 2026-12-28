@@ -650,19 +650,19 @@ function build(T,R){
   s.position.set(j-.5,CH/CW/2-IH*k/CW*.985,.01);G.add(s);return s});
  scene.add(G);drawn=''}
 /* розмір і висота підбираються один раз під камеру старту, далі табло нерухоме у світі */
-function put(T,cam){const L=scene.getObjectByName('sline');if(!L)return false;
+function put(T,cam,girl){const L=scene.getObjectByName('sline');if(!L)return false;
  const c=cam.getWorldPosition(new T.Vector3()),d=Math.max(9,Math.hypot(c.x-L.position.x,c.z-L.position.z)),th=Math.tan((cam.fov||70)*Math.PI/360);
  w=Math.max(11,Math.min(26,2*d*th*(cam.aspect||.7)*.8));
  baseY=Math.max(L.position.y+6+w*CH/CW/2,Math.min(L.position.y+24,c.y+d*th*.46));
- G.position.set(L.position.x,baseY,L.position.z);G.scale.setScalar(w);G.userData.yaw=L.rotation.y;return true}
+ const at=girl||L.position;G.position.set(at.x,baseY,at.z);G.scale.setScalar(w);G.userData.yaw=L.rotation.y;return true}
 function beep(n){try{parent.KyberLights&&parent.KyberLights.beep(n)}catch(e){}}
 return{
  attach(S){scene=S},
  reset(){lit=0;green=false;placed=false;wait=.5},
- tick(T,dt,cam,R,clock){
+ tick(T,dt,cam,R,clock,girl){
   if(!scene||!cam||!img.complete||!img.naturalWidth)return;
   if(!G)build(T,R);
-  if(!placed){wait-=dt;const ok=put(T,cam);if(ok&&wait<=0)placed=true;G.visible=ok}
+  if(!placed){wait-=dt;const ok=put(T,cam,girl);if(ok&&wait<=0)placed=true;G.visible=ok}
   if(clock!==null){
    const n=RED_AT.filter(a=>clock>=a).length,g=clock>=GREEN_AT;
    if(g&&!green)beep('go');else if(!g&&n>lit)beep('red');
@@ -755,7 +755,7 @@ function startSeq(){GATE.run=true;GATE.hw=0;KyberBoard.reset();
 let _q='mid',_qt=0;const QL=()=>{const n=performance.now();if(n-_qt>1000){_qt=n;try{const v=localStorage.getItem('ht_q');_q=v==='low'||v==='high'?v:'mid'}catch(e){}}return _q};
 function tick(t,dt,cam,R){
  cam=window.DCAM||cam;
- try{KyberBoard.tick(T,dt,cam,R,ST&&!ST.preview&&ST.running?(ST.wait>0?-99:ST.api.clock):LONLY?LONLY.age-4.4:null)}catch(e){console.warn('kyber board',e)}
+ try{KyberBoard.tick(T,dt,cam,R,ST&&!ST.preview&&ST.running?(ST.wait>0?-99:ST.api.clock):LONLY?LONLY.age-4.4:null,ST&&!ST.preview&&ST.wrap.parent?ST.wrap.position:null)}catch(e){console.warn('kyber board',e)}
  try{
  if(cam&&R){fieldUpdate(cam);
   for(const g of FI)g.visible=g.position.distanceToSquared(cam.position)<490000;
