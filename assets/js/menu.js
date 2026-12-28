@@ -68,7 +68,7 @@ addEventListener('message',e=>{const d=e.data;if(!d||!waiting||e.source!==$('eng
  if(d.k==='prog'){loadFile(d.f);return}
  if(d.k==='nomodel'&&VM[G.hero]){post({k:'model',buf:VM[G.hero],name:VN_[G.hero]+'.glb',slot:0});return}
  if(d.k==='nomodel'||d.k==='badmodel'){waiting=false;clearInterval(ldT);$('load').classList.remove('on');$('engine').src='about:blank';go('chars');mmsg.textContent=d.k==='badmodel'?'Файл моделі не відкрився, завантажте інший':'Не знайдено файл game/assets/models/'+VN_[G.hero]+'.glb'}
- if(d.k==='ready'){waiting=false;clearInterval(ldT);bar(100,allB,allB);$('load').classList.remove('on');const o=G.hero=='blue'?'violet':'blue';fetch('game/assets/models/'+VN_[o]+'.glb').then(r=>r.ok?r.arrayBuffer():null).then(buf=>buf&&post({k:'botmodel',buf,name:VN_[o]+'.glb'})).catch(()=>{});const go_=()=>{const L=window.KyberLights;post({k:'startseq',lights:!!L});L&&L.start(()=>post({k:'go'}),{parent:$('game'),z:5,top:'4%'})};window.RaceNet&&RaceNet.gate?RaceNet.gate(go_):go_()}});
+ if(d.k==='ready'){waiting=false;clearInterval(ldT);bar(100,allB,allB);$('load').classList.remove('on');const o=G.hero=='blue'?'violet':'blue';fetch('game/assets/models/'+VN_[o]+'.glb').then(r=>r.ok?r.arrayBuffer():null).then(buf=>buf&&post({k:'botmodel',buf,name:VN_[o]+'.glb'})).catch(()=>{});const go_=()=>{post({k:'startseq',lights:false})};window.RaceNet&&RaceNet.gate?RaceNet.gate(go_):go_()}});
 /* управление: id, подпись, x%, y% */
 const BTN=[['left','◀',9,82],['right','▶',24,82],['gas','ГАЗ',91,80],['brake','ГАЛЬМО',80,82],['nitro','НІТРО',91,62],['fire','ВОГОНЬ',77,66],
 ['i1','',25,93],['i2','',40,93],['i3','',55,93],['i4','',70,93],['i5','',55,84],['view','ВИД 3',63,9],['rear','ЗАД',40,9],['zoom','',32,9]];
