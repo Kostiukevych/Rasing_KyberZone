@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#04121c">
+<title>Режим обзора</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{overflow:hidden;background:radial-gradient(circle at 50% 42%,#12324a,#040912 70%);height:100vh;font-family:system-ui,sans-serif;color:#dffaff}
+canvas{display:block;touch-action:none}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:5px;justify-content:center;padding:8px 6px calc(8px + env(safe-area-inset-bottom));flex-wrap:wrap}
+button{flex:1;min-width:64px;max-width:130px;padding:10px 3px;border-radius:11px;border:1px solid #2be8ff88;background:#06202ecc;color:#dffaff;font-size:11px}
+button.on{background:#2be8ff;color:#00141c;box-shadow:0 0 18px #2be8ff99}
+.joy{position:fixed;bottom:96px;width:120px;height:120px;border-radius:50%;border:2px solid #2be8ff77;background:#06202e55;touch-action:none}
+.joy i{position:absolute;left:37px;top:37px;width:42px;height:42px;border-radius:50%;background:#2be8ffaa}
+.joy span{position:absolute;top:-18px;width:100%;text-align:center;font-size:10px;opacity:.75}
+#hud{position:fixed;top:10px;width:100%;text-align:center;font-size:12px;color:#8ff8ff;pointer-events:none}
+#err{position:fixed;top:40%;width:100%;text-align:center;padding:20px}
+#fx{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;display:none}
+#snd{position:fixed;top:8px;right:10px;font-size:11px;color:#8ff8ff;opacity:.7;z-index:5}
+#toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#06202edd;border:1px solid #2be8ff;color:#8ff8ff;padding:8px 16px;border-radius:10px;font-size:12px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:6}
+#flash{position:fixed;left:0;top:0;width:100%;height:100%;background:#fff;opacity:0;pointer-events:none;transition:opacity .3s;z-index:7}
+#panel{position:fixed;top:44px;right:10px;width:220px;background:#04121cee;border:1px solid #2be8ff88;border-radius:12px;padding:12px;font-size:12px;display:none;z-index:8}
+#panel label{display:block;margin:8px 0 3px;color:#8ff8ff;opacity:.85}
+#panel input[type=range]{width:100%}
+#panel .row{display:flex;gap:6px;margin-top:10px}
+#panel button{font-size:11px;padding:8px 4px}
+#gallery{position:fixed;left:10px;bottom:110px;display:flex;gap:6px;z-index:6}
+#gallery img{width:56px;height:40px;object-fit:cover;border:1px solid #2be8ff88;border-radius:6px;cursor:pointer;opacity:.85}
+#gear{position:fixed;top:8px;right:80px;z-index:6;font-size:16px;background:#06202ecc;border:1px solid #2be8ff88;color:#8ff8ff;border-radius:8px;padding:4px 9px}
+#recDot{position:fixed;top:10px;left:10px;width:12px;height:12px;border-radius:50%;background:#ff3b5c;display:none;z-index:9;box-shadow:0 0 10px #ff3b5c}
+#targetMenu{position:fixed;left:50%;bottom:60px;transform:translateX(-50%);background:#04121cee;border:1px solid #2be8ff88;border-radius:12px;padding:10px;display:none;z-index:10;flex-wrap:wrap;gap:6px;max-width:90vw;justify-content:center}
+#targetMenu button{font-size:11px;padding:8px 10px;min-width:70px}
+#pipWrap{position:fixed;right:12px;bottom:200px;width:220px;height:150px;border:1px solid #2be8ff;border-radius:10px;overflow:hidden;display:none;z-index:6;background:#021018cc}
+#pipWrap canvas{width:100%;height:100%;display:block}
+#pipLabel{position:absolute;left:6px;top:4px;font-size:10px;color:#8ff8ff;text-shadow:0 0 4px #000}
+#pipWrap{background:none!important}#targetMenu{max-height:55vh;overflow:auto}
+</style>
+</head>
+<body>
+<div id="err"></div>
+<div id="snd">ЗВУК: клікніть</div>
+<div id="recDot"></div>
+<button id="gear">⚙</button>
+<div id="panel">
+  <label>Дальність скану: <span id="vScan">600</span> м</label>
+  <input id="rScan" type="range" min="100" max="3000" step="50" value="600">
+  <label>Чутливість: <span id="vSens">1.0</span></label>
+  <input id="rSens" type="range" min="0.3" max="2.5" step="0.1" value="1">
+  <label>Макс. швидкість: <span id="vSpd">700</span> км/год</label>
+  <input id="rSpd" type="range" min="100" max="1500" step="50" value="700">
+  <div class="row">
+    <button id="bDay">День</button>
+    <button id="bNight">Ніч</button>
+  </div>
+  <div class="row"><button id="bFlip">Развернуть мото</button><button id="bMenu" onclick="location.href='../index.html'">В меню</button></div>
+</div>
+<div id="toast"></div>
+<div id="flash"></div>
+<div id="gallery"></div>
+<div id="pipWrap"><span id="pipLabel"></span></div>
+<div id="targetMenu"><button data-t="__off">Вимк</button></div>
+<div id="bar">
+<button id="bScan" class="on">Скан</button>
+<button id="bTarget">Ціль: Вимк</button>
+<button id="bVis">Зір: звичайний</button>
+<button id="bPhoto">Фото</button>
+<button id="bBurst">Серія</button>
+<button id="bTlapse">Таймлапс</button>
+<button id="bVideo">Відео</button>
+<button id="bHide">HUD</button>
+<button id="bStart">🏁 Старт</button><button id="bReset">Скинути</button>
+</div>
+<div id="hud"></div><canvas id="fx"></canvas>
+<div class="joy" id="jl" style="left:12px"><span>висота / поворот</span><i></i></div>
+<div class="joy" id="jr" style="right:12px"><span>нахил / політ</span><i></i></div>
+<script>
+(function(){const L=[['three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'],['fflate.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/fflate.min.js'],['FBXLoader.js','https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FBXLoader.js'],['GLTFLoader.js','https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js']];let i=0;
+function load(u,ok,bad){const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=bad||(()=>{document.getElementById('err').textContent='Не загрузилось: '+u});document.body.appendChild(s)}
+function next(){if(i>=L.length)return load('assets/js/track.js',()=>load('assets/js/sky.js',()=>load('assets/js/mods.js',()=>load('assets/js/city.js',()=>load('assets/js/view.js')))));const f=L[i++];
+ load('assets/js/lib/'+f[0],next,()=>load(f[1],next))}next()})();
+</script>
+</body></html>

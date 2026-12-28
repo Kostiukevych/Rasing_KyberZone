@@ -1,0 +1,56 @@
+html,body{margin:0;height:100%;overflow:hidden;background:#9cc4ea;font-family:system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas{display:block}
+button,label{font:600 14px system-ui;color:#fff;background:rgba(20,80,160,.55);border:1px solid #7fd8ff;border-radius:12px;padding:10px 12px;backdrop-filter:blur(6px)}
+#top{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:8px;right:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:6}
+#menu{position:fixed;top:calc(58px + env(safe-area-inset-top,0px));left:8px;width:min(280px,80vw);display:none;flex-direction:column;gap:8px;background:rgba(10,40,90,.7);padding:10px;border-radius:14px;border:1px solid #7fd8ff;color:#fff;font-size:13px}
+#menu select{width:100%;padding:8px;border-radius:8px}
+#menu input{display:none}
+#menu input[type=range]{display:block;width:100%;touch-action:pan-x}
+.row{display:flex;gap:8px}.row>*{flex:1;text-align:center}
+.pad{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:10px}
+.pad button{width:84px;height:84px;font-size:22px;border-radius:50%}
+#pl{left:14px}#pr{right:14px;flex-direction:column;align-items:flex-end}
+#pr button{width:92px;height:64px;border-radius:18px;font-size:16px}
+#pr #bg{height:92px}
+#pr #bn{height:56px;font-size:15px;border-color:#9fe3ff;background:linear-gradient(to top,rgba(40,170,255,.9) calc(var(--n,100)*1%),rgba(20,80,160,.55) 0)}
+#joy{position:fixed;left:calc(34px + env(safe-area-inset-left,0px));bottom:calc(34px + env(safe-area-inset-bottom,0px));width:140px;height:140px;border-radius:50%;border:2px solid rgba(127,216,255,.55);background:rgba(20,80,160,.22);pointer-events:none;opacity:.55}
+#joy.act{opacity:1}
+#jk{position:absolute;left:38px;top:38px;width:64px;height:64px;border-radius:50%;background:rgba(127,216,255,.55);border:2px solid #fff}
+body.sit #joy{display:none}
+body:not(.sit) .pad{display:none}
+#fx{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#hint{position:fixed;top:calc(66px + env(safe-area-inset-top,0px));left:0;right:0;text-align:center;color:#fff;font-size:14px;text-shadow:0 1px 4px #000;pointer-events:none}
+#menu{max-height:calc(100% - 80px);overflow-y:auto;touch-action:pan-y}
+/* кнопка вида уже + ± рядом горизонтально */
+#vwwrap{display:flex;align-items:center;gap:4px;flex-shrink:0}
+#vw{padding:8px 10px;font-size:13px;white-space:nowrap}
+#hsz{display:flex;flex-direction:row;gap:4px;pointer-events:auto}
+#hsz button{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border-radius:12px;font-size:22px;line-height:1;font-weight:700;color:#e8f7ff;background:rgba(8,40,90,.75);border:1px solid #7fd8ff;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#hsz button:active{background:rgba(30,120,220,.95);transform:scale(.94)}
+/* HUD size modes 0..3 — только для 3-го лица (экранная панель) */
+#hud{position:fixed;left:50%;top:calc(54px + env(safe-area-inset-top,0px));height:auto;pointer-events:none;display:none;transform:translateX(-50%);filter:drop-shadow(0 0 3px rgba(40,190,255,.8))}
+#hud.hs0{width:min(40vw,280px)}
+#hud.hs1{width:min(55vw,350px)}
+#hud.hs2{width:min(70vw,430px)}
+#hud.hs3{width:min(99vw,620px)}
+body.hudon #hud{display:block}
+body.hudon.hs0 #hint{top:calc(58px + min(16vw,115px) + env(safe-area-inset-top,0px))}
+body.hudon.hs1 #hint{top:calc(58px + min(23vw,145px) + env(safe-area-inset-top,0px))}
+body.hudon.hs2 #hint{top:calc(58px + min(29vw,178px) + env(safe-area-inset-top,0px))}
+body.hudon.hs3 #hint{top:calc(58px + min(41vw,255px) + env(safe-area-inset-top,0px))}
+#menu{z-index:5}
+@media (orientation:landscape) and (max-height:560px){
+ #top{justify-content:flex-start}#sb{margin-left:auto}
+ #hud{top:2px}
+ #hud.hs0{width:min(22vw,220px)}
+ #hud.hs1{width:min(30vw,280px)}
+ #hud.hs2{width:min(38vw,360px)}
+ #hud.hs3{width:min(45vw,440px)}
+ body.hudon.hs0 #hint{top:calc(min(9vw,95px) + 6px)}
+ body.hudon.hs1 #hint{top:calc(min(12vw,120px) + 6px)}
+ body.hudon.hs2 #hint{top:calc(min(16vw,150px) + 6px)}
+ body.hudon.hs3 #hint{top:calc(min(19vw,185px) + 6px)}
+ #hsz button{width:40px;height:40px;min-width:40px;min-height:40px;font-size:20px}
+ #vw{padding:6px 8px;font-size:12px}
+}
+body.hudfp #hud{display:block}

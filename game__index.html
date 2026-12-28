@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Голо-трасса: езда от первого лица</title>
+<link rel="stylesheet" href="assets/css/style.css">
+<style>#top,#joy,.pad{display:none!important}</style><script src="../assets/js/tap.js"></script>
+<script>window.LAYOUT={"v": 1798290447777, "objs": [{"t": "g", "x": -1538.4943026582985, "z": 933.5251592857356, "rv": false, "ry": 1.3988831227899385}, {"t": "s", "sc": 3.7866793972663, "wd": 20, "x": -1512.8343760951, "z": 938.7904569797998, "wa": 2.9715360291668613, "ry": 4.542332355961758}], "final": true}</script></head><body>
+<canvas id="fx"></canvas>
+<div id="top"><button id="mb">⚙ Меню</button><button id="vw">👁 1-е лицо</button><button id="sb">САДИТЬСЯ</button></div>
+<canvas id="hud" width="1024" height="420"></canvas>
+<div id="menu">
+<label>🚀 Загрузить транспорт (.fbx / .glb)<input type="file" id="fv"></label>
+<label>🎞 Загрузить анимации (.fbx / .glb)<input type="file" id="fa" multiple></label>
+<select id="sel"><option value="-1">Анимация: авто</option></select>
+<button id="fl">⇄ Развернуть перед/зад</button>
+Протектор: размер<input type="range" id="tr" min="60" max="150" value="100">
+Протектор: вперёд / назад<input type="range" id="tz" min="-40" max="40" value="0">
+Протектор: вверх / вниз<input type="range" id="ty" min="-40" max="40" value="0">
+<div class="row"><button id="ry">⟲ Повернуть</button><button id="rp">⤵ Наклон</button></div>
+Высота «1-е ниже»: на сколько опустить<input type="range" id="eh" min="8" max="45" value="22">
+<button id="snd">🔊 Звук: вкл</button>
+<input type="range" id="vol" min="0" max="100" value="100" aria-label="Громкость">
+<div class="row"><button id="rs">↩ На трассу</button><button id="rl">⏱ Сброс рекорда</button></div>
+<button id="lg">📋 Скопировать логи</button>
+<textarea id="lgt" readonly rows="4" style="display:none;width:100%;box-sizing:border-box;-webkit-user-select:text;user-select:text;touch-action:auto"></textarea>
+<div id="info">Встроенная модель</div>
+</div>
+<div id="hint"></div>
+<div class="pad" id="pl"><button id="bl" data-k="l">◀</button><button id="br" data-k="r">▶</button></div>
+<div id="joy"><div id="jk"></div></div>
+<div class="pad" id="pr"><button id="bn" data-k="n">NITRO</button><button id="bg" data-k="g">GAS</button><button id="bb" data-k="b">BRAKE</button></div>
+<script>
+// библиотеки: сначала assets/js/lib/, если файла нет — запасной CDN
+(function(){const L=[['three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'],['fflate.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/fflate.min.js'],['FBXLoader.js','https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FBXLoader.js'],['GLTFLoader.js','https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js'],['DRACOLoader.js','https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js']];let i=0;
+function load(u,ok,bad){const s=document.createElement('script');s.src=u;s.onload=()=>{parent.postMessage({k:'prog',f:u.split('/').pop()},'*');ok&&ok()};s.onerror=bad;document.body.appendChild(s)}
+function next(){if(i>=L.length)return load('assets/js/panel_img.js',()=>load('assets/js/track.js',()=>load('assets/js/sky.js',()=>load('assets/js/mods.js',()=>load('assets/js/city.js',()=>load('assets/js/game.js',()=>{load('assets/js/weapons.js',()=>load('assets/js/sim.js'))}))))));const f=L[i++];
+ load('assets/js/lib/'+f[0],next,()=>load(f[1],next,()=>{document.getElementById('hint').textContent='Не удалось загрузить '+f[0]}))}next()})();
+</script>
+</body></html>
