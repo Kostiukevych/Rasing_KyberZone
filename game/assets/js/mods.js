@@ -615,6 +615,68 @@ return { load, projector };
 
 
 /* ======================================================================
+   KyberBoard: табло KYBER ZONA постійно висить над лінією старту.
+   Відлік прив'язаний до анімації дівчини: clock=0 — мить, коли вона опускає прапорці.
+   ====================================================================== */
+window.KyberBoard=(function(){
+const IW=2083,IH=755,X=[636,839,1040,1242,1442],ROWY=[314,506],COL=['#ff2a1a','#ff2a1a','#ff2a1a','#ffb300','#ffb300'];
+const RED_AT=[-3,-2.4,-1.8,-1.2,-.6],GREEN_AT=.08;   /* секунди відносно змаху прапорцями */
+const CW=1024,k=CW/IW,CH=Math.round(IH*k+CW*.17);
+const img=new Image();img.src='../assets/images/kyber_lights.webp';
+let scene=null,G=null,cv,x,tex,jets=[],lit=0,green=false,drawn='',placed=false,wait=0,w=18,baseY=0,time=0;
+function glow(c){const e=document.createElement('canvas');e.width=e.height=128;const g=e.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);
+ r.addColorStop(0,c+'cc');r.addColorStop(.4,c+'66');r.addColorStop(1,c+'00');g.fillStyle=r;g.fillRect(0,0,128,128);return e}
+let SPR=null;
+function lamp(i,row,on,c){const cx=X[i]*k,cy=ROWY[row]*k;
+ if(!on){const s=166*k;x.drawImage(SPR.off,cx-s/2,cy-s/2,s,s);return}
+ const s=270*k;x.globalCompositeOperation='lighter';x.drawImage(SPR[c],cx-s/2,cy-s/2,s,s);x.globalCompositeOperation='source-over'}
+function draw(){const key=lit+'|'+green;if(key===drawn)return;drawn=key;
+ x.clearRect(0,0,CW,CH);x.drawImage(img,0,0,CW,IH*k);
+ for(let i=0;i<5;i++){lamp(i,0,!green&&i<lit,COL[i]);lamp(i,1,green,'#35ff1a')}
+ if(green){x.font='italic 900 '+CW*.13+'px system-ui';x.textAlign='center';x.textBaseline='middle';
+  x.lineWidth=CW*.012;x.strokeStyle='#04350a';x.strokeText('GO!',CW/2,IH*k+CW*.075);x.fillStyle='#b8ffa8';x.fillText('GO!',CW/2,IH*k+CW*.075)}
+ tex.needsUpdate=true}
+function build(T,R){
+ const off=document.createElement('canvas');off.width=off.height=128;{const g=off.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);
+  r.addColorStop(0,'rgba(45,55,75,.82)');r.addColorStop(.9,'rgba(5,8,15,.93)');r.addColorStop(1,'rgba(5,8,15,0)');g.fillStyle=r;g.fillRect(0,0,128,128)}
+ SPR={off};for(const c of ['#ff2a1a','#ffb300','#35ff1a'])SPR[c]=glow(c);
+ cv=document.createElement('canvas');cv.width=CW;cv.height=CH;x=cv.getContext('2d');
+ tex=new T.CanvasTexture(cv);tex.generateMipmaps=false;tex.minFilter=T.LinearFilter;if(R)tex.encoding=R.outputEncoding;
+ G=new T.Group();G.name='kyberboard';
+ const m=new T.Mesh(new T.PlaneGeometry(1,CH/CW),new T.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.02,side:T.DoubleSide,fog:false,toneMapped:false}));
+ m.renderOrder=61;G.add(m);
+ const jt=new T.CanvasTexture(glow('#35d6ff'));
+ jets=[.142,.83].map(j=>{const s=new T.Sprite(new T.SpriteMaterial({map:jt,transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false}));
+  s.position.set(j-.5,CH/CW/2-IH*k/CW*.985,.01);G.add(s);return s});
+ scene.add(G);drawn=''}
+/* розмір і висота підбираються один раз під камеру старту, далі табло нерухоме у світі */
+function put(T,cam){const L=scene.getObjectByName('sline');if(!L)return false;
+ const c=cam.getWorldPosition(new T.Vector3()),d=Math.max(9,Math.hypot(c.x-L.position.x,c.z-L.position.z)),th=Math.tan((cam.fov||70)*Math.PI/360);
+ w=Math.max(11,Math.min(26,2*d*th*(cam.aspect||.7)*.8));
+ baseY=Math.max(L.position.y+6+w*CH/CW/2,Math.min(L.position.y+24,c.y+d*th*.46));
+ G.position.set(L.position.x,baseY,L.position.z);G.scale.setScalar(w);G.userData.yaw=L.rotation.y;return true}
+function beep(n){try{parent.KyberLights&&parent.KyberLights.beep(n)}catch(e){}}
+return{
+ attach(S){scene=S},
+ reset(){lit=0;green=false;placed=false;wait=.5},
+ tick(T,dt,cam,R,clock){
+  if(!scene||!cam||!img.complete||!img.naturalWidth)return;
+  if(!G)build(T,R);
+  if(!placed){wait-=dt;const ok=put(T,cam);if(ok&&wait<=0)placed=true;G.visible=ok}
+  if(clock!==null){
+   const n=RED_AT.filter(a=>clock>=a).length,g=clock>=GREEN_AT;
+   if(g&&!green)beep('go');else if(!g&&n>lit)beep('red');
+   lit=n;green=g}
+  draw();time+=dt;
+  G.position.y=baseY+Math.sin(time*1.9)*w*.012;
+  const yaw=G.userData.yaw||0,front=(cam.position.x-G.position.x)*Math.sin(yaw)+(cam.position.z-G.position.z)*Math.cos(yaw)>=0;
+  G.rotation.y=front?yaw:yaw+Math.PI;
+  jets.forEach((s,i)=>s.scale.set(.075,.1+Math.sin(time*22+i*9)*.012,1))}
+};
+})();
+
+
+/* ======================================================================
    Mods: фонтан, голо-баннеры, старт (огни + девушка) как «материалы» редактора.
    Везде принцип инстансинга: ОДНА анимация / один набор геометрии и материалов на все копии,
    обновляется один раз за кадр (Mods.tick).
@@ -684,8 +746,8 @@ async function starter(T_,d,ctx){
  else holder.visible=false;
  ST=o;return wrap}
 let LONLY=null;   /* старт только с огнями (если девушка не расставлена) */
-function gantry(){return null}   /* арки з вогнями більше немає; функція лишилась, щоб не ламати редактор і City.gantryAt */
-function startSeq(){GATE.run=true;GATE.hw=0;
+function gantry(TK_,S_){if(S_)KyberBoard.attach(S_);return null}   /* арки з вогнями більше немає; функція лишилась, щоб не ламати редактор і City.gantryAt */
+function startSeq(){GATE.run=true;GATE.hw=0;KyberBoard.reset();
  if(!ST||ST.preview||!ST.wrap.parent){LONLY={age:0};GATE.c=1;say('Старт! Ждите зелёный огонь…');return true}
  ST.running=true;ST.age=0;ST.acc=0;ST.go=0;ST.wait=GATE.ext?.9:0;   /* з вогнями KyberLights дівчина стартує на 0.9 с пізніше, щоб її «ПУСК» збігся з GO */
  if(!ST.wait){ST.holder.visible=true;ST.api.start()}
@@ -693,6 +755,7 @@ function startSeq(){GATE.run=true;GATE.hw=0;
 let _q='mid',_qt=0;const QL=()=>{const n=performance.now();if(n-_qt>1000){_qt=n;try{const v=localStorage.getItem('ht_q');_q=v==='low'||v==='high'?v:'mid'}catch(e){}}return _q};
 function tick(t,dt,cam,R){
  cam=window.DCAM||cam;
+ try{KyberBoard.tick(T,dt,cam,R,ST&&!ST.preview&&ST.running?(ST.wait>0?-99:ST.api.clock):LONLY?LONLY.age-4.4:null)}catch(e){console.warn('kyber board',e)}
  try{
  if(cam&&R){fieldUpdate(cam);
   for(const g of FI)g.visible=g.position.distanceToSquared(cam.position)<490000;
